@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumi AI Nexus™ | Course Engine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #eaf6ff 0%, #f8fbff 100%);
+      color: #173b79;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e4db7, #4aa9ff);
+      color: white;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.10);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 34px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100vh - 110px);
+    }
+
+    .sidebar {
+      background: #ffffff;
+      border-right: 1px solid #dbe8ff;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #173b79;
+    }
+
+    .course-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: #f3f8ff;
+      color: #173b79;
+      padding: 14px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .course-btn:hover,
+    .course-btn.active {
+      background: #1e4db7;
+      color: white;
+    }
+
+    .main {
+      padding: 24px;
+    }
+
+    .hero-card {
+      background: white;
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .hero-card h2 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      color: #173b79;
+    }
+
+    .hero-card p {
+      margin: 0;
+      line-height: 1.8;
+      color: #355171;
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: #f7fbff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid #dbe8ff;
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      font-size: 28px;
+      color: #1e4db7;
+    }
+
+    .stat-card p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #355171;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .module-card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .module-card:hover,
+    .module-card.active {
+      border-color: #1e4db7;
+      transform: translateY(-3px);
+    }
+
+    .module-card h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 20px;
+      color: #173b79;
+    }
+
+    .module-card p {
+      margin: 0;
+      line-height: 1.7;
+      font-size: 14px;
+      color: #355171;
+    }
+
+    .lessons-card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    .lessons-card h3 {
+      margin-top: 0;
+      font-size: 24px;
+      color: #173b79;
+    }
+
+    .lessons-list {
+      margin: 18px 0 0;
+      padding-left: 20px;
+      color: #355171;
+      line-height: 1.9;
+      font-size: 15px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #eaf3ff;
+      color: #1e4db7;
+      font-size: 13px;
+      font-weight: bold;
+      margin-right: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid #dbe8ff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Lumi AI Nexus™</h1>
+  <p>Course Engine | 9 Courses • 5 Modules Each • 25 Lessons Per Course</p>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Course Selection</h2>
+    <div id="courseButtons"></div>
+  </aside>
+
+  <main class="main">
+    <div class="hero-card">
+      <h2 id="courseTitle">Select a Course</h2>
+      <p id="courseDescription">Choose a course from the left to view its full module and lesson structure.</p>
+
+      <div>
+        <span class="tag" id="coursePrice">Price</span>
+        <span class="tag" id="courseAudience">Audience</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <h3>5</h3>
+          <p>Modules</p>
+        </div>
+        <div class="stat-card">
+          <h3>25</h3>
+          <p>Lessons</p>
+        </div>
+        <div class="stat-card">
+          <h3>50</h3>
+          <p>Questions</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modules-grid" id="modulesGrid"></div>
+
+    <div class="lessons-card">
+      <h3 id="moduleTitle">Module Lessons</h3>
+      <ol class="lessons-list" id="lessonsList"></ol>
+    </div>
+  </main>
+</div>
+
+<script>
+  const courses = [
+    {
+      title: "AI Foundations™",
+      price: "$59",
+      audience: "Beginners, students, professionals",
+      description: "A foundational course designed to teach what AI is, how it works, where it came from, how it is used today, and what every modern learner should know before using or relying on it.",
+      modules: [
+        {
+          title: "Module 1: What Artificial Intelligence Really Is",
+          description: "Understand the meaning, scope, and real purpose of artificial intelligence in today’s world.",
+          lessons: [
+            "What artificial intelligence means in practical terms",
+            "The difference between AI, software, and automation",
+            "How AI learns from data and patterns",
+            "Why AI is not the same as human intelligence",
+            "Common misconceptions people have about AI"
+          ]
+        },
+        {
+          title: "Module 2: The Main Types of AI Systems",
+          description: "Learn the major categories of AI and how they function in different environments.",
+          lessons: [
+            "Reactive systems vs adaptive systems",
+            "Machine learning, deep learning, and neural networks",
+            "Natural language processing explained simply",
+            "Computer vision and perception systems",
+            "Decision-support systems and recommendation engines"
+          ]
+        },
+        {
+          title: "Module 3: How AI Is Trained",
+          description: "Explore the data, models, and processes used to train AI systems.",
+          lessons: [
+            "How training data shapes AI output",
+            "The role of labels, prompts, and instructions",
+            "Bias and limitations in training data",
+            "Why models improve over time",
+            "What happens when an AI system is poorly trained"
+          ]
+        },
+        {
+          title: "Module 4: AI in the Modern World",
+          description: "See how AI is currently used in everyday systems, businesses, and digital life.",
+          lessons: [
+            "AI in apps, search engines, and assistants",
+            "AI in communication and content generation",
+            "AI in business support and operations",
+            "AI in public services and infrastructure",
+            "How AI quietly shapes modern experiences"
+          ]
+        },
+        {
+          title: "Module 5: Critical Thinking Around AI",
+          description: "Develop a responsible, intelligent mindset for understanding and evaluating AI.",
+          lessons: [
+            "How to question AI output effectively",
+            "Why accuracy must be verified",
+            "The importance of context in AI results",
+            "When AI helps and when it should be challenged",
+            "What true AI literacy looks like today"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI Everyday Applications™",
+      price: "$69",
+      audience: "Everyday users, creators, entrepreneurs",
+      description: "A practical course focused on how AI is used in normal daily life, including writing, searching, planning, organization, productivity, communication, and consumer technology.",
+      modules: [
+        {
+          title: "Module 1: AI in Daily Life",
+          description: "Learn how AI appears in common consumer experiences and digital habits.",
+          lessons: [
+            "AI in search engines and recommendations",
+            "AI in smartphones and voice assistants",
+            "AI in email, calendars, and reminders",
+            "AI in navigation and route planning",
+            "AI in shopping, streaming, and personalization"
+          ]
+        },
+        {
+          title: "Module 2: AI for Communication and Writing",
+          description: "Explore how AI supports writing, rewriting, summarizing, and communication tasks.",
+          lessons: [
+            "Using AI to draft emails and messages",
+            "How AI helps summarize long information",
+            "Improving tone, clarity, and professionalism",
+            "Risks of over-relying on generated wording",
+            "How to edit AI output before using it"
+          ]
+        },
+        {
+          title: "Module 3: AI for Productivity",
+          description: "Understand how AI can support faster work and personal organization.",
+          lessons: [
+            "Using AI for to-do lists and planning",
+            "AI for brainstorming and idea generation",
+            "AI for scheduling and workflow assistance",
+            "Using AI to reduce repetitive tasks",
+            "Balancing convenience with judgment"
+          ]
+        },
+        {
+          title: "Module 4: AI for Learning and Problem Solving",
+          description: "Learn how AI supports research, explanation, learning, and decision support.",
+          lessons: [
+            "Using AI to explain hard concepts simply",
+            "AI for learning support and study help",
+            "Asking better questions for better responses",
+            "How AI can support decision-making",
+            "Knowing when AI answers need validation"
+          ]
+        },
+        {
+          title: "Module 5: Smart and Responsible AI Use",
+          description: "Develop intelligent habits for safe and useful day-to-day AI use.",
+          lessons: [
+            "How to protect privacy when using AI tools",
+            "Recognizing weak or misleading AI output",
+            "Avoiding overdependence on automation",
+            "Using AI without losing your own thinking",
+            "What responsible everyday AI use looks like"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI Tools & Workflow Automation™",
+      price: "$79",
+      audience: "Business owners, operators, administrators",
+      description: "This course teaches how AI tools can improve workflow, automate repetitive tasks, support system thinking, and increase productivity in modern businesses and operations.",
+      modules: [
+        {
+          title: "Module 1: Modern AI Tools",
+          description: "Understand the major categories of modern AI tools and their business value.",
+          lessons: [
+            "The rise of AI-powered productivity platforms",
+            "Content, chat, and automation tools explained",
+            "When to use AI tools vs manual systems",
+            "Understanding tool capabilities and limits",
+            "How to choose the right AI tool for the task"
+          ]
+        },
+        {
+          title: "Module 2: Workflow Mapping",
+          description: "Learn how to identify where AI can be inserted into real workflows.",
+          lessons: [
+            "How to map a task from start to finish",
+            "Finding repetitive work in a workflow",
+            "Where AI saves time and where it does not",
+            "Building a simple AI-assisted workflow",
+            "Measuring workflow improvement"
+          ]
+        },
+        {
+          title: "Module 3: Automation Thinking",
+          description: "Explore the logic behind automation and structured AI-assisted operations.",
+          lessons: [
+            "The difference between automation and intelligence",
+            "Triggers, actions, and workflow sequences",
+            "How AI enhances automation systems",
+            "Reducing bottlenecks with automation logic",
+            "Maintaining human control over automated flows"
+          ]
+        },
+        {
+          title: "Module 4: Operational Efficiency",
+          description: "See how AI can improve output, speed, and organization across teams and businesses.",
+          lessons: [
+            "AI for task generation and routing",
+            "AI in documentation and internal support",
+            "AI for project planning and process support",
+            "Operational gains from structured AI use",
+            "Avoiding chaos from ungoverned tool usage"
+          ]
+        },
+        {
+          title: "Module 5: Practical Automation Strategy",
+          description: "Build a stronger understanding of how to deploy AI tools with purpose.",
+          lessons: [
+            "Creating a smart automation strategy",
+            "Using AI without removing accountability",
+            "Knowing what should remain manual",
+            "Evaluating whether automation is truly helping",
+            "Future-proofing AI-driven workflow systems"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI Governance & Verification™",
+      price: "$89",
+      audience: "Leaders, managers, oversight teams",
+      description: "This course focuses on trust, oversight, verification, accountability, and the governance thinking needed when AI is used in real decision-support or operational environments.",
+      modules: [
+        {
+          title: "Module 1: Why AI Governance Matters",
+          description: "Understand the reason governance is essential before AI is trusted in important environments.",
+          lessons: [
+            "Why intelligence alone is not enough",
+            "The risks of unguided AI deployment",
+            "Governance as structure before execution",
+            "How trust is built around AI systems",
+            "The difference between output and authority"
+          ]
+        },
+        {
+          title: "Module 2: Verification and Validation",
+          description: "Learn how AI output must be checked, tested, and confirmed.",
+          lessons: [
+            "What it means to verify AI output",
+            "Validation vs assumption in AI-supported work",
+            "Why correct-looking output can still be wrong",
+            "Cross-checking AI against reality",
+            "How verification protects outcomes"
+          ]
+        },
+        {
+          title: "Module 3: Accountability and Human Oversight",
+          description: "Explore the human role in AI-supported systems and decisions.",
+          lessons: [
+            "Who remains responsible when AI is used",
+            "Human judgment in high-impact environments",
+            "Maintaining authority during AI assistance",
+            "Why oversight must exist in real time",
+            "The danger of passive trust in AI systems"
+          ]
+        },
+        {
+          title: "Module 4: Governance in Operational Use",
+          description: "See how governance becomes relevant in systems that affect real people and outcomes.",
+          lessons: [
+            "AI in real-world operating environments",
+            "Governance across workflow and execution",
+            "Preventing silent system drift",
+            "Keeping alignment from source to action",
+            "Using governance to create defensibility"
+          ]
+        },
+        {
+          title: "Module 5: Trustworthy AI Deployment",
+          description: "Build a framework for deploying AI with discipline and responsibility.",
+          lessons: [
+            "What responsible AI deployment looks like",
+            "Designing safeguards around automation",
+            "The role of policy and standards",
+            "Why governance should happen before action",
+            "What strong AI stewardship requires"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI in Healthcare Systems™",
+      price: "$99",
+      audience: "Healthcare workers, clinical staff, administrators",
+      description: "A modern course covering how AI is used in healthcare support systems, documentation, imaging, workflow assistance, triage, alerts, and operational support while preserving human accountability.",
+      modules: [
+        {
+          title: "Module 1: AI in Clinical Environments",
+          description: "Understand the main areas where AI appears in healthcare systems today.",
+          lessons: [
+            "AI in hospitals, clinics, and digital care systems",
+            "AI-assisted triage and patient support workflows",
+            "AI in clinical communication and follow-up",
+            "Where AI helps in healthcare operations",
+            "Clinical boundaries that AI should not cross"
+          ]
+        },
+        {
+          title: "Module 2: AI in Documentation and Records",
+          description: "Learn how AI supports records, notes, and administrative healthcare functions.",
+          lessons: [
+            "AI in charting and note assistance",
+            "Documentation efficiency and clinician workload",
+            "The value and risk of AI-generated summaries",
+            "Why healthcare records must be verified",
+            "Maintaining accuracy in patient documentation"
+          ]
+        },
+        {
+          title: "Module 3: AI in Imaging and Alerts",
+          description: "Explore AI support in scans, alerts, diagnostics, and clinical review.",
+          lessons: [
+            "AI in imaging support and pattern recognition",
+            "Clinical alerts and monitoring assistance",
+            "Using AI to flag potential issues",
+            "The importance of clinician interpretation",
+            "When AI findings require caution"
+          ]
+        },
+        {
+          title: "Module 4: Workflow and Decision Support",
+          description: "See how AI affects healthcare speed, coordination, and operational support.",
+          lessons: [
+            "AI in patient flow and scheduling",
+            "Decision-support systems in clinical settings",
+            "AI for prioritization and operational awareness",
+            "Balancing speed with safety in healthcare",
+            "Why support tools must not replace judgment"
+          ]
+        },
+        {
+          title: "Module 5: Safety, Ethics, and Responsibility",
+          description: "Develop a responsible mindset for AI use in healthcare systems.",
+          lessons: [
+            "Why healthcare AI must be carefully governed",
+            "Patient safety and the limits of automation",
+            "Human oversight in clinical AI workflows",
+            "Data sensitivity and trust in care systems",
+            "What responsible AI use in healthcare requires"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI in Industrial Manufacturing™",
+      price: "$99",
+      audience: "Plant teams, operators, supervisors, technicians",
+      description: "A focused course on AI in manufacturing, predictive maintenance, quality control, robotics support, process monitoring, and operational efficiency in industrial environments.",
+      modules: [
+        {
+          title: "Module 1: AI in Manufacturing Operations",
+          description: "Understand where AI enters production and industrial processes.",
+          lessons: [
+            "AI in production lines and plant environments",
+            "Monitoring systems and operational data",
+            "The role of AI in industrial efficiency",
+            "How AI supports decision visibility",
+            "AI as a support layer in manufacturing"
+          ]
+        },
+        {
+          title: "Module 2: Predictive Maintenance",
+          description: "Learn how AI helps detect patterns before equipment failure.",
+          lessons: [
+            "What predictive maintenance means",
+            "AI pattern detection in machine health",
+            "Reducing downtime with early signals",
+            "How monitoring differs from guessing",
+            "Why technicians still matter in AI-supported maintenance"
+          ]
+        },
+        {
+          title: "Module 3: Quality Control and Inspection",
+          description: "Explore how AI improves inspection, consistency, and defect detection.",
+          lessons: [
+            "AI in defect identification",
+            "Visual inspection and machine perception",
+            "Pattern recognition in quality assurance",
+            "The role of human review in quality systems",
+            "How false positives affect operations"
+          ]
+        },
+        {
+          title: "Module 4: Robotics and Process Support",
+          description: "See how AI interacts with automation and industrial process systems.",
+          lessons: [
+            "AI in robotic support environments",
+            "Process optimization through intelligent analysis",
+            "AI in sequencing and routing decisions",
+            "Operational oversight for automated environments",
+            "Why authority must remain with trained personnel"
+          ]
+        },
+        {
+          title: "Module 5: Risk, Oversight, and Industrial Trust",
+          description: "Build a reliable mindset for AI in production settings.",
+          lessons: [
+            "Risk management in AI-supported plants",
+            "Why industrial AI needs verification",
+            "Human accountability in machine-assisted environments",
+            "Using AI without weakening safety culture",
+            "The future of AI in manufacturing leadership"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI in IT Technical Systems™",
+      price: "$99",
+      audience: "IT support, admins, analysts, technical teams",
+      description: "A practical technical course showing how AI assists in support operations, incident response, service management, troubleshooting, system monitoring, and technical decision-support.",
+      modules: [
+        {
+          title: "Module 1: AI in Modern IT Environments",
+          description: "Understand where AI appears across technical systems and IT workflows.",
+          lessons: [
+            "AI in help desk and technical support systems",
+            "Monitoring, observability, and AI insights",
+            "The role of AI in infrastructure awareness",
+            "How AI helps teams work faster",
+            "Why technical judgment still matters"
+          ]
+        },
+        {
+          title: "Module 2: Troubleshooting and Issue Resolution",
+          description: "Learn how AI can assist technical diagnosis and support workflows.",
+          lessons: [
+            "AI-assisted root cause investigation",
+            "Pattern recognition in support tickets",
+            "Knowledge retrieval and response generation",
+            "Using AI suggestions without blind trust",
+            "How to verify technical recommendations"
+          ]
+        },
+        {
+          title: "Module 3: Incident and Service Operations",
+          description: "Explore AI support in incident handling and operational response.",
+          lessons: [
+            "AI in incident triage and priority support",
+            "Service management workflows enhanced by AI",
+            "Faster response vs accurate response",
+            "Operational awareness during outages",
+            "Maintaining control during AI-assisted escalation"
+          ]
+        },
+        {
+          title: "Module 4: AI in System Monitoring",
+          description: "See how AI helps interpret signals, patterns, and abnormal events.",
+          lessons: [
+            "Signal detection in large technical systems",
+            "Anomaly spotting with AI support",
+            "Noise vs true technical risk",
+            "Using AI to reduce monitoring fatigue",
+            "Why context determines whether alerts matter"
+          ]
+        },
+        {
+          title: "Module 5: Reliable AI Use in IT",
+          description: "Develop a disciplined approach to using AI across technical operations.",
+          lessons: [
+            "Trust boundaries in technical AI systems",
+            "AI as assistant, not replacement",
+            "Keeping human accountability in troubleshooting",
+            "When to use AI and when to investigate deeper",
+            "What responsible AI use in IT really looks like"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI in Marine & Naval Systems™",
+      price: "$109",
+      audience: "Marine operators, naval learners, mission teams",
+      description: "A specialized course on how AI supports navigation, logistics, situational awareness, maintenance planning, and mission-relevant decision environments in marine and naval systems.",
+      modules: [
+        {
+          title: "Module 1: AI in Maritime Environments",
+          description: "Understand how AI is used across marine operations and naval support systems.",
+          lessons: [
+            "AI in maritime operations and support",
+            "Situational awareness and operational visibility",
+            "AI-assisted data interpretation at sea",
+            "Where AI helps marine planning",
+            "Why command responsibility must remain human"
+          ]
+        },
+        {
+          title: "Module 2: Navigation and Route Support",
+          description: "Learn how AI contributes to navigation and route awareness.",
+          lessons: [
+            "AI in navigation support systems",
+            "Route recommendations and environmental inputs",
+            "Why suggestions must be validated in real conditions",
+            "The role of crew observation and context",
+            "AI support during dynamic maritime conditions"
+          ]
+        },
+        {
+          title: "Module 3: Logistics and Maintenance Planning",
+          description: "Explore AI in supply awareness, equipment planning, and readiness support.",
+          lessons: [
+            "AI in logistics optimization",
+            "Supporting maintenance scheduling with AI",
+            "Predictive awareness in mission support",
+            "AI for readiness and operational planning",
+            "Limits of relying on projected data alone"
+          ]
+        },
+        {
+          title: "Module 4: Operational Decision Support",
+          description: "See how AI helps with awareness without replacing command judgment.",
+          lessons: [
+            "Decision-support systems in marine environments",
+            "Data fusion and recommendation systems",
+            "Why AI advice must be interpreted carefully",
+            "Conflicts between AI input and real-time observation",
+            "Keeping final authority with trained operators"
+          ]
+        },
+        {
+          title: "Module 5: Verification and Mission Responsibility",
+          description: "Build a disciplined framework for AI use in marine and naval operations.",
+          lessons: [
+            "Verification before execution in mission environments",
+            "The risk of trusting AI without context",
+            "Why operational responsibility cannot be delegated to systems",
+            "Maintaining defensibility in AI-supported action",
+            "What trustworthy maritime AI use requires"
+          ]
+        }
+      ]
+    },
+    {
+      title: "AI in Finance & Banking™",
+      price: "$109",
+      audience: "Finance staff, banking professionals, compliance teams",
+      description: "A modern finance-focused course that explains how AI supports fraud review, risk analysis, customer operations, pattern detection, and decision-support in financial and banking systems.",
+      modules: [
+        {
+          title: "Module 1: AI in Financial Systems",
+          description: "Understand where AI is used across banking and finance operations today.",
+          lessons: [
+            "AI in modern banking and financial environments",
+            "Operational uses of AI in finance",
+            "Data-driven systems in customer and account operations",
+            "How AI supports speed and scale in banking",
+            "Why judgment still matters in financial review"
+          ]
+        },
+        {
+          title: "Module 2: Fraud Monitoring and Pattern Detection",
+          description: "Learn how AI helps spot unusual behavior and risk indicators.",
+          lessons: [
+            "How AI identifies unusual patterns",
+            "Fraud monitoring and transaction review support",
+            "False positives and over-alerting in finance",
+            "Why AI findings still need human analysis",
+            "Balancing speed with customer fairness"
+          ]
+        },
+        {
+          title: "Module 3: Risk and Decision Support",
+          description: "Explore how AI assists with scoring, forecasting, and financial review.",
+          lessons: [
+            "AI in risk assessment support",
+            "Pattern-based scoring systems explained",
+            "Why automated recommendations need oversight",
+            "The importance of contextual interpretation",
+            "Where AI can support but not replace analysis"
+          ]
+        },
+        {
+          title: "Module 4: Customer Operations and Service",
+          description: "See how AI shapes support, service, and financial interactions.",
+          lessons: [
+            "AI in customer support and information handling",
+            "Service efficiency in banking environments",
+            "Using AI to route and prioritize customer needs",
+            "Protecting trust in customer-facing financial systems",
+            "Keeping service quality aligned with accountability"
+          ]
+        },
+        {
+          title: "Module 5: Governance, Trust, and Financial Responsibility",
+          description: "Build a mature understanding of AI responsibility in banking.",
+          lessons: [
+            "Why financial AI needs strong oversight",
+            "Governance and defensibility in banking systems",
+            "The risk of invisible bias in AI-assisted review",
+            "Human accountability in financial decisions",
+            "What responsible AI use in banking looks like"
+          ]
+        }
+      ]
+    }
+  ];
+
+  let selectedCourseIndex = 0;
+  let selectedModuleIndex = 0;
+
+  const courseButtons = document.getElementById("courseButtons");
+  const courseTitle = document.getElementById("courseTitle");
+  const courseDescription = document.getElementById("courseDescription");
+  const coursePrice = document.getElementById("coursePrice");
+  const courseAudience = document.getElementById("courseAudience");
+  const modulesGrid = document.getElementById("modulesGrid");
+  const moduleTitle = document.getElementById("moduleTitle");
+  const lessonsList = document.getElementById("lessonsList");
+
+  function renderCourseButtons() {
+    courseButtons.innerHTML = "";
+    courses.forEach((course, index) => {
+      const btn = document.createElement("button");
+      btn.className = "course-btn" + (index === selectedCourseIndex ? " active" : "");
+      btn.textContent = course.title;
+      btn.onclick = () => {
+        selectedCourseIndex = index;
+        selectedModuleIndex = 0;
+        renderAll();
+      };
+      courseButtons.appendChild(btn);
+    });
+  }
+
+  function renderModules() {
+    const course = courses[selectedCourseIndex];
+    modulesGrid.innerHTML = "";
+
+    course.modules.forEach((module, index) => {
+      const card = document.createElement("div");
+      card.className = "module-card" + (index === selectedModuleIndex ? " active" : "");
+      card.onclick = () => {
+        selectedModuleIndex = index;
+        renderLessons();
+        renderModules();
+      };
+
+      card.innerHTML = `
+        <h3>${module.title}</h3>
+        <p>${module.description}</p>
+      `;
+
+      modulesGrid.appendChild(card);
+    });
+  }
+
+  function renderLessons() {
+    const course = courses[selectedCourseIndex];
+    const module = course.modules[selectedModuleIndex];
+
+    moduleTitle.textContent = module.title;
+    lessonsList.innerHTML = "";
+
+    module.lessons.forEach((lesson) => {
+      const li = document.createElement("li");
+      li.textContent = lesson;
+      lessonsList.appendChild(li);
+    });
+  }
+
+  function renderAll() {
+    const course = courses[selectedCourseIndex];
+
+    courseTitle.textContent = course.title;
+    courseDescription.textContent = course.description;
+    coursePrice.textContent = "Price: " + course.price;
+    courseAudience.textContent = "Audience: " + course.audience;
+
+    renderCourseButtons();
+    renderModules();
+    renderLessons();
+  }
+
+  renderAll();
+</script>
+
+</body>
+</html>
